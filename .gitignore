@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+!backend/.env.test
+backend/uploads/
+backend/src/generated/
+frontend/test-results/
+frontend/playwright-report/
+coverage/
+.DS_Store
+dump.rdb
+.idea/

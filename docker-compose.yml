@@ -1,0 +1,54 @@
+# Full local stack: PostgreSQL, Redis, API (+ redirect engine and click worker) and the dashboard.
+#   docker compose up --build
+#   docker compose exec api npx tsx prisma/seed.ts   # optional demo data (see README)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: linknova
+      POSTGRES_PASSWORD: linknova
+      POSTGRES_DB: linknova
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linknova"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["6379:6379"]
+    volumes: [redisdata:/data]
+
+  api:
+    build: ./backend
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://linknova:linknova@postgres:5432/linknova
+      REDIS_URL: redis://redis:6379
+      APP_URL: http://localhost:8080
+      API_URL: http://localhost:4000
+      SHORT_BASE_URL: http://localhost:4000
+      CORS_ORIGINS: http://localhost:8080
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-me-to-a-long-random-string-0123456789}
+      ANALYTICS_SALT_SECRET: ${ANALYTICS_SALT_SECRET:-change-me-analytics-salt-0123456789}
+      COOKIE_SECURE: "false"
+      COOKIE_SAMESITE: lax
+    ports: ["4000:4000"]
+    volumes: [uploads:/app/uploads]
+
+  web:
+    build:
+      context: ./frontend
+      args: { VITE_API_URL: http://localhost:4000 }
+    depends_on: [api]
+    ports: ["8080:80"]
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:

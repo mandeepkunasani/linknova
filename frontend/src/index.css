@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-ink-950: #08080d;
+  --color-ink-900: #0e0e15;
+  --color-ink-850: #13131c;
+  --color-ink-800: #1a1a25;
+  --color-ink-700: #262634;
+  --color-ink-600: #383849;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-slide-up: slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-scale-in: scale-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes slide-up { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes scale-in { from { opacity: 0; transform: scale(0.97) } to { opacity: 1; transform: none } }
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-zinc-50 text-zinc-900 dark:bg-ink-950 dark:text-zinc-100; font-feature-settings: 'cv11', 'ss01'; }
+  ::selection { @apply bg-brand-500/30; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(120 120 140 / 0.35) transparent; }
+}
+
+@layer components {
+  .card { @apply rounded-xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:border-white/[0.07] dark:bg-ink-900 dark:shadow-none; }
+  .input { @apply w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 disabled:opacity-60 dark:border-white/10 dark:bg-ink-850 dark:text-zinc-100 dark:placeholder:text-zinc-500; }
+  .label { @apply mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400; }
+  .muted { @apply text-zinc-500 dark:text-zinc-400; }
+  .mono { @apply font-mono text-[13px]; }
+  .skeleton { @apply animate-pulse rounded-md bg-zinc-200/80 dark:bg-white/[0.06]; }
+  .table-head { @apply px-4 py-2.5 text-left text-[11px] font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-500; }
+  .table-cell { @apply px-4 py-3 text-sm; }
+}
